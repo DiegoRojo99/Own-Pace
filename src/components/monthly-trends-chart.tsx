@@ -2,7 +2,7 @@
 
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 
-import { formatDistance, formatPaceValue } from "@/lib/format"
+import { distanceAxisTicks, formatDistance, formatPaceValue } from "@/lib/format"
 
 export type MonthlyTrendPoint = {
   month: string
@@ -45,6 +45,10 @@ const metricConfig = {
 
 export function MonthlyTrendsChart({ data, metric }: { data: MonthlyTrendPoint[]; metric: Metric }) {
   const config = metricConfig[metric]
+  const distanceTicks = distanceAxisTicks(Math.max(0, ...data.map((point) => point.distance)))
+  if (data.length === 0) {
+    return <p className="flex h-60 items-center justify-center text-sm text-muted-foreground sm:h-72">No {config.name.toLowerCase()} data in the last 12 months</p>
+  }
   return (
     <figure className="min-w-0">
       <div className="h-60 min-w-0 sm:h-72">
@@ -53,7 +57,7 @@ export function MonthlyTrendsChart({ data, metric }: { data: MonthlyTrendPoint[]
             <BarChart data={data} margin={{ top: 10, right: 12, bottom: 4, left: 0 }} aria-label="Monthly running distance">
               <CartesianGrid stroke="var(--color-border)" vertical={false} />
               <XAxis dataKey="month" tickFormatter={formatMonth} tickLine={false} tickMargin={8} minTickGap={14} stroke="var(--color-muted-foreground)" fontSize={12} />
-              <YAxis tickFormatter={config.tick} domain={[0, (max: number) => Math.max(1000, max)]} tickLine={false} axisLine={false} stroke="var(--color-muted-foreground)" fontSize={12} width={62} />
+              <YAxis tickFormatter={config.tick} domain={[0, distanceTicks[distanceTicks.length - 1]]} ticks={distanceTicks} tickLine={false} axisLine={false} stroke="var(--color-muted-foreground)" fontSize={12} width={62} />
               <Tooltip
                 cursor={{ fill: "var(--color-muted)" }}
                 contentStyle={{ backgroundColor: "var(--color-card)", borderColor: "var(--color-border)", borderRadius: 10 }}

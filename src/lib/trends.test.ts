@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { cadenceTrends, monthlyTrends } from "./trends"
+import { cadenceTrends, monthlyTrends, trimEmptyPoints } from "./trends"
 import { CADENCE_ANALYSIS_VERSION } from "./cadence-calculation"
 
 describe("monthly running trends", () => {
@@ -23,6 +23,14 @@ describe("monthly running trends", () => {
       averageHeartrate: (150 * 1500 + 170 * 3600) / 5100,
     })
     expect(trends[1]).toMatchObject({ month: "2025-05", distance: 0, averagePace: null, averageHeartrate: null })
+  })
+
+  it("trims empty months from the edges while keeping interior gaps", () => {
+    const points = [null, null, 150, null, 160, null].map((value, month) => ({ month, value }))
+    const hasData = (point: { value: number | null }) => point.value !== null
+    expect(trimEmptyPoints(points, hasData).map((point) => point.month)).toEqual([2, 3, 4])
+    expect(trimEmptyPoints(points, hasData, { trailing: false }).map((point) => point.month)).toEqual([2, 3, 4, 5])
+    expect(trimEmptyPoints([{ value: null }], hasData)).toEqual([])
   })
 })
 

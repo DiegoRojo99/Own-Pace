@@ -9,7 +9,7 @@ import { BOUT_GAP_SECONDS, MIN_BOUT_SECONDS, RUNNING_CADENCE, RUNNING_PACE_SECON
 import { formatPaceValue } from "@/lib/format"
 import { getRuns } from "@/lib/runs"
 import { requireUser } from "@/lib/session"
-import { cadenceTrends, monthlyTrends } from "@/lib/trends"
+import { cadenceTrends, monthlyTrends, trimEmptyPoints } from "@/lib/trends"
 
 const formatDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
 const formatMinutes = (value: number | null) => value === null ? "—" : `${value.toFixed(1)} min`
@@ -18,6 +18,10 @@ export default async function TrendsPage() {
   const user = await requireUser()
   const runs = await getRuns(user.id)
   const trends = monthlyTrends(runs, new Date())
+  // Keep recent zero-distance months so inactivity stays visible; line metrics can't plot empty months.
+  const distanceTrends = trimEmptyPoints(trends, (point) => point.distance > 0, { trailing: false })
+  const paceTrends = trimEmptyPoints(trends, (point) => point.averagePace !== null)
+  const heartRateTrends = trimEmptyPoints(trends, (point) => point.averageHeartrate !== null)
   const cadence = cadenceTrends(runs)
   const pending = cadence.filter((point) => point.status === "pending").length
   const unavailable = cadence.filter((point) => point.status === "unavailable").length
@@ -39,23 +43,23 @@ export default async function TrendsPage() {
           <Card className="min-w-0">
             <CardHeader>
               <CardTitle>Monthly distance</CardTitle>
-              <CardDescription>Running volume across the last 12 calendar months</CardDescription>
+              <CardDescription>Running volume across up to the last 12 calendar months</CardDescription>
             </CardHeader>
-            <CardContent><MonthlyTrendsChart data={trends} metric="distance" /></CardContent>
+            <CardContent><MonthlyTrendsChart data={distanceTrends} metric="distance" /></CardContent>
           </Card>
           <Card className="min-w-0">
             <CardHeader>
               <CardTitle>Average pace</CardTitle>
               <CardDescription>Combined moving time divided by distance for each month</CardDescription>
             </CardHeader>
-            <CardContent><MonthlyTrendsChart data={trends} metric="pace" /></CardContent>
+            <CardContent><MonthlyTrendsChart data={paceTrends} metric="pace" /></CardContent>
           </Card>
           <Card className="min-w-0">
             <CardHeader>
               <CardTitle>Average heart rate</CardTitle>
               <CardDescription>Average run heart rate, weighted by moving time</CardDescription>
             </CardHeader>
-            <CardContent><MonthlyTrendsChart data={trends} metric="heartrate" /></CardContent>
+            <CardContent><MonthlyTrendsChart data={heartRateTrends} metric="heartrate" /></CardContent>
           </Card>
         </section>
       )}

@@ -2,12 +2,13 @@
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 
-import { formatDistance } from "@/lib/format"
+import { distanceAxisTicks, formatDistance } from "@/lib/format"
 
 const weekLabel = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" })
 const formatWeek = (week: string) => weekLabel.format(new Date(week))
 
 export function WeeklyDistanceChart({ data }: { data: { week: string; distance: number }[] }) {
+  const ticks = distanceAxisTicks(Math.max(0, ...data.map((point) => point.distance)))
   return (
     <figure className="min-w-0">
       <div className="h-60 min-w-0 sm:h-72">
@@ -17,7 +18,8 @@ export function WeeklyDistanceChart({ data }: { data: { week: string; distance: 
             <XAxis dataKey="week" tickFormatter={formatWeek} tickLine={false} tickMargin={8} minTickGap={14} stroke="var(--color-muted-foreground)" fontSize={12} />
             <YAxis
               tickFormatter={(meters: number) => `${meters / 1000} km`}
-              domain={[0, (max: number) => Math.max(1000, max)]}
+              domain={[0, ticks[ticks.length - 1]]}
+              ticks={ticks}
               tickLine={false}
               axisLine={false}
               stroke="var(--color-muted-foreground)"

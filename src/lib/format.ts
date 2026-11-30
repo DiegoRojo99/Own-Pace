@@ -43,6 +43,21 @@ export function formatPace(meters: number, seconds: number) {
   return formatPaceValue(paceSecondsPerKm(meters, seconds))
 }
 
+// Evenly spaced axis ticks in meters on round kilometer steps (1, 2, 5, 10, 20, 50…), at most 5 intervals.
+export function distanceAxisTicks(maxMeters: number, maxIntervals = 5) {
+  const maxKm = Number.isFinite(maxMeters) && maxMeters > 0 ? maxMeters / 1000 : 0
+  let step = 1
+  for (let magnitude = 1; ; magnitude *= 10) {
+    const candidate = [1, 2, 5].map((factor) => factor * magnitude).find((value) => Math.ceil(maxKm / value) <= maxIntervals)
+    if (candidate !== undefined) {
+      step = candidate
+      break
+    }
+  }
+  const intervals = Math.max(1, Math.ceil(maxKm / step))
+  return Array.from({ length: intervals + 1 }, (_, index) => index * step * 1000)
+}
+
 export function formatDate(date: Date) {
   return Number.isFinite(date.getTime()) ? dateFormatter.format(date) : unavailable
 }

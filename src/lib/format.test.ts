@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { formatDate, formatDistance, formatDuration, formatPace, formatPaceValue, paceSecondsPerKm } from "./format"
+import { distanceAxisTicks, formatDate, formatDistance, formatDuration, formatPace, formatPaceValue, paceSecondsPerKm } from "./format"
 
 describe("running metric formatting", () => {
   it("converts meters to kilometers with two decimal places", () => {
@@ -26,6 +26,13 @@ describe("running metric formatting", () => {
     expect(formatPace(0, 300)).toBe("—")
     expect(formatPace(5000, 0)).toBe("—")
     expect(formatPace(Infinity, 300)).toBe("—")
+  })
+
+  it("builds round distance axis ticks that cover the maximum", () => {
+    expect(distanceAxisTicks(15273.5)).toEqual([0, 5000, 10000, 15000, 20000])
+    expect(distanceAxisTicks(4200)).toEqual([0, 1000, 2000, 3000, 4000, 5000])
+    expect(distanceAxisTicks(0)).toEqual([0, 1000])
+    expect(distanceAxisTicks(120000)).toEqual([0, 50000, 100000, 150000])
   })
 
   it("formats dates consistently in UTC", () => {

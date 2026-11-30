@@ -38,6 +38,14 @@ export type TrendRun = {
 
 const monthCount = 12
 
+export function trimEmptyPoints<T>(points: readonly T[], hasData: (point: T) => boolean, { trailing = true } = {}) {
+  const first = points.findIndex(hasData)
+  if (first === -1) return []
+  let last = points.length - 1
+  if (trailing) while (!hasData(points[last])) last--
+  return points.slice(first, last + 1)
+}
+
 export function monthlyTrends(runs: readonly TrendRun[], now: Date) {
   const currentMonth = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)
   const months = Array.from({ length: monthCount }, (_, index) => {
