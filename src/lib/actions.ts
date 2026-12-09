@@ -3,13 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { signOut } from "@/auth";
 import { db } from "@/lib/db";
-import { processPendingActivities } from "@/lib/explorer";
-import { calculateCadenceBatch, retryUnavailableCadence } from "@/lib/cadence";
-import { calculateMilestoneBatch, retryUnavailableMilestones } from "@/lib/milestones";
-import { fetchRunDetails } from "@/lib/runs";
+import { processPendingActivities } from "@/lib/explorer/explorer";
+import { calculateCadenceBatch, retryUnavailableCadence } from "@/lib/cadence/cadence";
+import { calculateMilestoneBatch, retryUnavailableMilestones } from "@/lib/milestones/milestones";
+import { fetchRunDetails } from "@/lib/runs/runs";
 import { requireUser } from "@/lib/session";
-import { StravaError } from "@/lib/strava";
-import { syncRuns } from "@/lib/sync";
+import { StravaError } from "@/lib/strava/strava";
+import { syncRuns } from "@/lib/strava/sync";
 
 export type SyncState = { message: string; error?: boolean };
 export type RunDetailState = SyncState & { route?: [number, number][] | null };

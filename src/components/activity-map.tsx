@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { walkType } from "@/lib/activity-types"
 import { formatDate, formatDistance } from "@/lib/format"
 import { decodePolyline } from "@/lib/polyline"
-import { TILE_ZOOM, tileToBounds } from "@/lib/tiles"
+import { TILE_ZOOM, tileToBounds } from "@/lib/explorer/tiles"
 
 type ActivityRoute = {
   id: string

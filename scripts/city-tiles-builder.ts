@@ -1,9 +1,9 @@
 import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { Client } from "pg";
-import { buildRunnableKeys } from "../src/lib/city-build-fetch";
-import { boundaryHash, makeCatalogCity, parseCatalog, type CatalogCity } from "../src/lib/city-catalog-data";
-import { parseBoundary } from "../src/lib/city-lookup-data";
+import { buildRunnableKeys } from "../src/lib/city/build-fetch";
+import { boundaryHash, makeCatalogCity, parseCatalog, type CatalogCity } from "../src/lib/city/catalog-data";
+import { parseBoundary } from "../src/lib/city/lookup-data";
 
 async function readCatalog(destination: string): Promise<CatalogCity[]> {
   let contents: string;

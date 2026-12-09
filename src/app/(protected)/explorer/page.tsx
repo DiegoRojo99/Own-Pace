@@ -7,11 +7,11 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { EXPLORER_ACTIVITY_TYPES, walkType } from "@/lib/activity-types"
 import { db } from "@/lib/db"
-import { getCityProgress } from "@/lib/city-progress"
-import { largestCluster, largestSquare, tilesByMonth, totalTiles } from "@/lib/explorer-stats"
+import { getCityProgress } from "@/lib/city/progress"
+import { largestCluster, largestSquare, tilesByMonth, totalTiles } from "@/lib/explorer/stats"
 import { formatDate } from "@/lib/format"
 import { requireUser } from "@/lib/session"
-import { TILE_ZOOM } from "@/lib/tiles"
+import { TILE_ZOOM } from "@/lib/explorer/tiles"
 
 export default async function ExplorerPage() {
   const { id } = await requireUser()

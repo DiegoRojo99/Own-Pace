@@ -4,7 +4,7 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { CITY_PREPARATION_STATUS, prepareCityUntilReady } from "@/lib/city-preparation"
+import { CITY_PREPARATION_STATUS, prepareCityUntilReady } from "@/lib/city/preparation"
 
 export type CityProgress = { id: string; name: string; label: string; ready: boolean; filtered: boolean; total: number; explored: number }
 const formatNumber = (value: number) => value.toLocaleString("en-US")

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { makeCatalogCity, parseCatalog } from "../src/lib/city-catalog-data";
-import type { CityBoundary } from "../src/lib/city-lookup-data";
+import { makeCatalogCity, parseCatalog } from "../src/lib/city/catalog-data";
+import type { CityBoundary } from "../src/lib/city/lookup-data";
 
 const mocks = vi.hoisted(() => ({
   readFile: vi.fn(),
@@ -25,7 +25,7 @@ vi.mock("pg", () => ({
     end = mocks.end;
   },
 }));
-vi.mock("../src/lib/city-build-fetch", () => ({ buildRunnableKeys: mocks.build }));
+vi.mock("../src/lib/city/build-fetch", () => ({ buildRunnableKeys: mocks.build }));
 
 import { buildCityTiles } from "./city-tiles-builder";
 

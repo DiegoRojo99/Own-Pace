@@ -1,7 +1,7 @@
 "use client"
 
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
-import type { cadenceTrends } from "@/lib/trends"
+import type { cadenceTrends } from "@/lib/runs/trends"
 
 type Point = ReturnType<typeof cadenceTrends>[number]
 const activityLabel = (point: Point) => `${formatDate(point.timestamp)} · ${point.name} · ${point.source === "SPEED" ? "Speed estimate" : "Cadence"}`

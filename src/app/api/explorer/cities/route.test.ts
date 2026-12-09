@@ -1,11 +1,11 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { POST } from "./route";
-import { CityLookupError } from "@/lib/city-lookup";
+import { CityLookupError } from "@/lib/city/lookup";
 
 const mocks = vi.hoisted(() => ({ auth: vi.fn(), search: vi.fn(), select: vi.fn(), upsert: vi.fn(), remove: vi.fn() }));
 vi.mock("@/auth", () => ({ auth: mocks.auth }));
 vi.mock("@/lib/db", () => ({ db: { userCity: { upsert: mocks.upsert, deleteMany: mocks.remove } } }));
-vi.mock("@/lib/city-lookup", () => ({
+vi.mock("@/lib/city/lookup", () => ({
   CityLookupError: class CityLookupError extends Error { constructor(public code: string) { super(code); } },
   searchCities: mocks.search, selectCity: mocks.select,
 }));

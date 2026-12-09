@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import { isAdmin } from "@/lib/admin";
-import { parseBoundaryInput, updateCityBoundary } from "@/lib/city-boundary";
+import { parseBoundaryInput, updateCityBoundary } from "@/lib/city/boundary";
 
 const MAX_BYTES = 5_000_000;
 

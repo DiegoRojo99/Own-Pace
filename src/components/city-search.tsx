@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import type { CityCandidate } from "@/lib/city-lookup-data"
+import type { CityCandidate } from "@/lib/city/lookup-data"
 
 type LookupResponse = { results?: CityCandidate[]; city?: { name: string }; error?: string }
 

@@ -2,7 +2,7 @@ import Link from "next/link"
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { formatDate, formatDistance, formatDuration, formatPace } from "@/lib/format"
-import type { RunMetrics } from "@/lib/stats"
+import type { RunMetrics } from "@/lib/runs/stats"
 
 export function RunTable({ runs, caption }: { runs: readonly (RunMetrics & { id: string; name: string })[]; caption: string }) {
   return (

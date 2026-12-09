@@ -5,7 +5,7 @@ import { runTypes } from "@/lib/activity-types";
 import { db } from "@/lib/db";
 import { formatDate, formatDistance, formatDuration, formatPace } from "@/lib/format";
 import { decodePolyline } from "@/lib/polyline";
-import { newMilestoneBests, routeToPath, splitBarHeights } from "@/lib/share-card";
+import { newMilestoneBests, routeToPath, splitBarHeights } from "@/lib/runs/share-card";
 
 const SIZE = 1080;
 const PADDING = 72;

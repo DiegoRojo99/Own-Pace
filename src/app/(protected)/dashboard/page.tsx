@@ -8,9 +8,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { WeeklyDistanceChart } from "@/components/weekly-distance-chart"
 import { formatDistance, formatDuration, formatPace, formatPaceValue } from "@/lib/format"
-import { getRuns } from "@/lib/runs"
+import { getRuns } from "@/lib/runs/runs"
 import { requireUser } from "@/lib/session"
-import { dashboardStats } from "@/lib/stats"
+import { dashboardStats } from "@/lib/runs/stats"
 
 export default async function DashboardPage() {
   const user = await requireUser()

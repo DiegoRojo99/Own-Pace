@@ -6,7 +6,7 @@ import { useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type
 import { PageHeading } from "@/components/page-heading"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { formatDuration, formatPace } from "@/lib/format"
-import { milestonePeriods, milestoneRecords, type MilestoneEffort } from "@/lib/milestone-periods"
+import { milestonePeriods, milestoneRecords, type MilestoneEffort } from "@/lib/milestones/periods"
 
 let clock = Date.now()
 

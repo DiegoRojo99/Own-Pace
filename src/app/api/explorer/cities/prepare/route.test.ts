@@ -3,7 +3,7 @@ import { POST } from "./route";
 
 const mocks = vi.hoisted(() => ({ auth: vi.fn(), prepare: vi.fn() }));
 vi.mock("@/auth", () => ({ auth: mocks.auth }));
-vi.mock("@/lib/city-progress", () => ({
+vi.mock("@/lib/city/progress", () => ({
   prepareCityTiles: mocks.prepare,
 }));
 

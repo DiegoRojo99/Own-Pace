@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
-import { TILE_ZOOM } from "@/lib/tiles";
+import { TILE_ZOOM } from "@/lib/explorer/tiles";
 
 export async function GET() {
   const session = await auth();

@@ -10,8 +10,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { formatDate, formatDistance, formatDuration, formatPace, paceSecondsPerKm } from "@/lib/format"
 import { db } from "@/lib/db"
-import { TILE_ZOOM } from "@/lib/tiles"
-import { getRun } from "@/lib/runs"
+import { TILE_ZOOM } from "@/lib/explorer/tiles"
+import { getRun } from "@/lib/runs/runs"
 import { requireUser } from "@/lib/session"
 
 const formatElevation = (meters: number) => `${Math.round(meters).toLocaleString("en-US")} m`
