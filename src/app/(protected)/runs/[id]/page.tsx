@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 
 import { PageHeading } from "@/components/page-heading"
 import { RunDetailsForm } from "@/components/run-details-form"
+import { ShareRunCard } from "@/components/share-run-card"
 import { SplitPaceChart } from "@/components/split-pace-chart"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -59,6 +60,15 @@ export default async function RunDetailPage({ params }: { params: Promise<{ id: 
               </div>
             ))}
           </dl>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Share this run</CardTitle>
+          <CardDescription>A poster-style card with the route shape and stats — no map tiles, ready for WhatsApp.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ShareRunCard runId={run.id} fileName={`own-pace-run-${run.startDate.toISOString().slice(0, 10)}.png`} />
         </CardContent>
       </Card>
       <Card>
