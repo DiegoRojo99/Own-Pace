@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
-import { processPendingActivities, resetExplorer } from "@/lib/explorer";
+import { processPendingActivities, resetExplorer } from "@/lib/explorer/explorer";
 
 export const maxDuration = 60;
 

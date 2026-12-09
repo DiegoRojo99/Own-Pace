@@ -3,9 +3,9 @@ import { notFound, redirect } from "next/navigation"
 import { CityMap } from "@/components/city-map"
 import { db } from "@/lib/db"
 import { requireUser } from "@/lib/session"
-import { TILE_ZOOM } from "@/lib/tiles"
-import { precomputedCity, savedCatalogMatches } from "@/lib/city-catalog"
-import { cityTileSource } from "@/lib/city-catalog-data"
+import { TILE_ZOOM } from "@/lib/explorer/tiles"
+import { precomputedCity, savedCatalogMatches } from "@/lib/city/catalog"
+import { cityTileSource } from "@/lib/city/catalog-data"
 
 export default async function CityPage({ params }: { params: Promise<{ cityId: string }> }) {
   const { id } = await requireUser()

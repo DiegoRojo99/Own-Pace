@@ -1,7 +1,7 @@
 import { MilestoneActions } from "@/components/milestone-actions"
 import { MilestoneRecords } from "@/components/milestone-records"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { getMilestones } from "@/lib/milestones"
+import { getMilestones } from "@/lib/milestones/milestones"
 import { requireUser } from "@/lib/session"
 
 export default async function MilestonesPage() {

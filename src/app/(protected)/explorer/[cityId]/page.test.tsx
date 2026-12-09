@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { beforeEach, expect, it, vi } from "vitest"
-import { cityTileSource } from "@/lib/city-catalog-data"
-import { tileToBounds, TILE_ZOOM } from "@/lib/tiles"
+import { cityTileSource } from "@/lib/city/catalog-data"
+import { tileToBounds, TILE_ZOOM } from "@/lib/explorer/tiles"
 import CityPage from "./page"
 
 const mocks = vi.hoisted(() => ({ findCity: vi.fn(), findTiles: vi.fn(), query: vi.fn(), catalog: vi.fn() }))
@@ -11,7 +11,7 @@ vi.mock("@/lib/db", () => ({ db: {
   $queryRaw: mocks.query,
 } }))
 vi.mock("@/lib/session", () => ({ requireUser: async () => ({ id: "owner" }) }))
-vi.mock("@/lib/city-catalog", () => ({
+vi.mock("@/lib/city/catalog", () => ({
   precomputedCity: mocks.catalog,
   savedCatalogMatches: (value: { fingerprint?: string } | null, fingerprint: string) => value?.fingerprint === fingerprint,
 }))

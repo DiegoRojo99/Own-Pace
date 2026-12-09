@@ -1,5 +1,5 @@
 import { auth } from "@/auth";
-import { CityLookupError, searchCities, selectCity } from "@/lib/city-lookup";
+import { CityLookupError, searchCities, selectCity } from "@/lib/city/lookup";
 import { db } from "@/lib/db";
 
 export const maxDuration = 20;

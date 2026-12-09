@@ -4,8 +4,8 @@ import { useState, type ChangeEvent } from "react"
 
 import { RunTable } from "@/components/run-table"
 import { Button } from "@/components/ui/button"
-import { filterRuns, type RunFilterValues } from "@/lib/run-filters"
-import type { RunMetrics } from "@/lib/stats"
+import { filterRuns, type RunFilterValues } from "@/lib/runs/filters"
+import type { RunMetrics } from "@/lib/runs/stats"
 
 type Run = RunMetrics & { id: string; name: string }
 

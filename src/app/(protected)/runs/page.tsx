@@ -2,7 +2,7 @@ import { PageHeading } from "@/components/page-heading"
 import { RunFilters } from "@/components/run-filters"
 import { SyncRunsForm } from "@/components/sync-runs-form"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { getRuns } from "@/lib/runs"
+import { getRuns } from "@/lib/runs/runs"
 import { requireUser } from "@/lib/session"
 
 export default async function RunsPage() {

@@ -1,5 +1,5 @@
 import { auth } from "@/auth";
-import { prepareCityTiles } from "@/lib/city-progress";
+import { prepareCityTiles } from "@/lib/city/progress";
 
 export const maxDuration = 60;
 

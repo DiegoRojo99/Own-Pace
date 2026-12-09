@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { tileToBounds } from "@/lib/tiles"
+import { tileToBounds } from "@/lib/explorer/tiles"
 
 type TileList = [number, number][]
 

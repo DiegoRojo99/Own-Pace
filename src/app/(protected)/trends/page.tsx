@@ -5,11 +5,11 @@ import { PageHeading } from "@/components/page-heading"
 import { MonthlyTrendsChart } from "@/components/monthly-trends-chart"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { BOUT_GAP_SECONDS, MIN_BOUT_SECONDS, RUNNING_CADENCE, RUNNING_PACE_SECONDS } from "@/lib/cadence-calculation"
+import { BOUT_GAP_SECONDS, MIN_BOUT_SECONDS, RUNNING_CADENCE, RUNNING_PACE_SECONDS } from "@/lib/cadence/calculation"
 import { formatPaceValue } from "@/lib/format"
-import { getRuns } from "@/lib/runs"
+import { getRuns } from "@/lib/runs/runs"
 import { requireUser } from "@/lib/session"
-import { cadenceTrends, monthlyTrends, trimEmptyPoints } from "@/lib/trends"
+import { cadenceTrends, monthlyTrends, trimEmptyPoints } from "@/lib/runs/trends"
 
 const formatDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
 const formatMinutes = (value: number | null) => value === null ? "—" : `${value.toFixed(1)} min`

@@ -3,14 +3,15 @@ import { notFound } from "next/navigation"
 
 import { PageHeading } from "@/components/page-heading"
 import { RunDetailsForm } from "@/components/run-details-form"
+import { ShareRunCard } from "@/components/share-run-card"
 import { SplitPaceChart } from "@/components/split-pace-chart"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { formatDate, formatDistance, formatDuration, formatPace, paceSecondsPerKm } from "@/lib/format"
 import { db } from "@/lib/db"
-import { TILE_ZOOM } from "@/lib/tiles"
-import { getRun } from "@/lib/runs"
+import { TILE_ZOOM } from "@/lib/explorer/tiles"
+import { getRun } from "@/lib/runs/runs"
 import { requireUser } from "@/lib/session"
 
 const formatElevation = (meters: number) => `${Math.round(meters).toLocaleString("en-US")} m`
@@ -59,6 +60,15 @@ export default async function RunDetailPage({ params }: { params: Promise<{ id: 
               </div>
             ))}
           </dl>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Share this run</CardTitle>
+          <CardDescription>A poster-style card with the route shape and stats — no map tiles, ready for WhatsApp.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ShareRunCard runId={run.id} fileName={`own-pace-run-${run.startDate.toISOString().slice(0, 10)}.png`} />
         </CardContent>
       </Card>
       <Card>
