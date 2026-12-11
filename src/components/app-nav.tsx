@@ -13,6 +13,7 @@ const links = [
   { href: "/map", label: "Map" },
   { href: "/explorer", label: "Explorer" },
   { href: "/milestones", label: "Personal Records" },
+  { href: "/pace-calculator", label: "Pace Calculator" },
   { href: "/settings", label: "Settings" },
 ]
 
