@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { CadenceActions } from "@/components/cadence-actions"
 import { CadenceTrendsChart } from "@/components/cadence-trends-chart"
+import { HeartRatePaceChart } from "@/components/heart-rate-pace-chart"
 import { PageHeading } from "@/components/page-heading"
 import { MonthlyTrendsChart } from "@/components/monthly-trends-chart"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -9,7 +10,7 @@ import { BOUT_GAP_SECONDS, MIN_BOUT_SECONDS, RUNNING_CADENCE, RUNNING_PACE_SECON
 import { formatPaceValue } from "@/lib/format"
 import { getRuns } from "@/lib/runs/runs"
 import { requireUser } from "@/lib/session"
-import { cadenceTrends, monthlyTrends, trimEmptyPoints } from "@/lib/runs/trends"
+import { cadenceTrends, heartRatePaceTrends, monthlyTrends, trimEmptyPoints } from "@/lib/runs/trends"
 
 const formatDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
 const formatMinutes = (value: number | null) => value === null ? "—" : `${value.toFixed(1)} min`
@@ -17,7 +18,9 @@ const formatMinutes = (value: number | null) => value === null ? "—" : `${valu
 export default async function TrendsPage() {
   const user = await requireUser()
   const runs = await getRuns(user.id)
-  const trends = monthlyTrends(runs, new Date())
+  const now = new Date()
+  const trends = monthlyTrends(runs, now)
+  const heartRatePace = heartRatePaceTrends(runs, now)
   // Keep recent zero-distance months so inactivity stays visible; line metrics can't plot empty months.
   const distanceTrends = trimEmptyPoints(trends, (point) => point.distance > 0, { trailing: false })
   const paceTrends = trimEmptyPoints(trends, (point) => point.averagePace !== null)
@@ -60,6 +63,13 @@ export default async function TrendsPage() {
               <CardDescription>Average run heart rate, weighted by moving time</CardDescription>
             </CardHeader>
             <CardContent><MonthlyTrendsChart data={heartRateTrends} metric="heartrate" /></CardContent>
+          </Card>
+          <Card className="min-w-0">
+            <CardHeader>
+              <CardTitle>Heart rate vs pace</CardTitle>
+              <CardDescription>Average heart rate compared with average pace for each run</CardDescription>
+            </CardHeader>
+            <CardContent><HeartRatePaceChart data={heartRatePace} /></CardContent>
           </Card>
         </section>
       )}

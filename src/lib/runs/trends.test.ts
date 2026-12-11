@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { cadenceTrends, monthlyTrends, trimEmptyPoints } from "./trends"
+import { cadenceTrends, heartRatePaceTrends, monthlyTrends, trimEmptyPoints } from "./trends"
 import { CADENCE_ANALYSIS_VERSION } from "@/lib/cadence/calculation"
 
 describe("monthly running trends", () => {
@@ -31,6 +31,39 @@ describe("monthly running trends", () => {
     expect(trimEmptyPoints(points, hasData).map((point) => point.month)).toEqual([2, 3, 4])
     expect(trimEmptyPoints(points, hasData, { trailing: false }).map((point) => point.month)).toEqual([2, 3, 4, 5])
     expect(trimEmptyPoints([{ value: null }], hasData)).toEqual([])
+  })
+})
+
+describe("heart rate versus pace", () => {
+  const run = {
+    id: "run", name: "Morning run", startDate: new Date("2026-03-01T08:00:00Z"),
+    distance: 5000, movingTime: 1500, averageHeartrate: 150,
+  }
+  const now = new Date("2026-03-15T12:00:00Z")
+
+  it("keeps individual runs at the same pace rather than averaging them", () => {
+    expect(heartRatePaceTrends([run, { ...run, id: "second", averageHeartrate: 160 }], now)).toEqual([
+      { id: "run", name: "Morning run", timestamp: run.startDate.getTime(), averagePace: 300, averageHeartrate: 150 },
+      { id: "second", name: "Morning run", timestamp: run.startDate.getTime(), averagePace: 300, averageHeartrate: 160 },
+    ])
+  })
+
+  it("uses the last 12 UTC calendar months and excludes future runs", () => {
+    const dates = ["2025-03-31T23:59:59Z", "2025-04-01T00:00:00Z", now.toISOString(), "2026-03-15T12:00:01Z"]
+    const points = heartRatePaceTrends(dates.map((date) => ({ ...run, id: date, startDate: new Date(date) })), now)
+    expect(points.map((point) => point.id)).toEqual(dates.slice(1, 3))
+  })
+
+  it("omits runs without a valid paired pace and heart rate", () => {
+    const invalid = [
+      { averageHeartrate: null }, { averageHeartrate: 0 }, { averageHeartrate: -1 },
+      { averageHeartrate: NaN }, { averageHeartrate: Infinity },
+      { distance: 0 }, { distance: -1 }, { distance: NaN }, { distance: Infinity },
+      { movingTime: 0 }, { movingTime: -1 }, { movingTime: NaN }, { movingTime: Infinity },
+      { startDate: new Date("invalid") },
+    ]
+    expect(heartRatePaceTrends(invalid.map((values) => ({ ...run, ...values })), now)).toEqual([])
+    expect(heartRatePaceTrends([], now)).toEqual([])
   })
 })
 

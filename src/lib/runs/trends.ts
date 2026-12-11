@@ -38,6 +38,25 @@ export type TrendRun = {
 
 const monthCount = 12
 
+export function heartRatePaceTrends(runs: readonly (TrendRun & { id: string; name: string })[], now: Date) {
+  const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - monthCount + 1, 1)
+  return runs.flatMap((run) => {
+    const timestamp = run.startDate.getTime()
+    const averagePace = paceSecondsPerKm(run.distance, run.movingTime)
+    if (!Number.isFinite(timestamp) || timestamp < start || timestamp > now.getTime() ||
+      averagePace === null || run.averageHeartrate === null ||
+      !Number.isFinite(run.averageHeartrate) || run.averageHeartrate <= 0) return []
+
+    return [{
+      id: run.id,
+      name: run.name,
+      timestamp,
+      averagePace,
+      averageHeartrate: run.averageHeartrate,
+    }]
+  })
+}
+
 export function trimEmptyPoints<T>(points: readonly T[], hasData: (point: T) => boolean, { trailing = true } = {}) {
   const first = points.findIndex(hasData)
   if (first === -1) return []
