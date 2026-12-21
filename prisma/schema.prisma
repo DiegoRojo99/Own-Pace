@@ -89,6 +89,7 @@ model Activity {
   cadenceSource        RunWalkSource?
   runningTime          Float?
   walkingTime          Float?
+  stoppedTime          Float?
   firstRunningTime     Float?
   lastRunningTime      Float?
   user                 User              @relation(fields: [userId], references: [id], onDelete: Cascade)

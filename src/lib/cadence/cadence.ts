@@ -37,6 +37,7 @@ export async function calculateCadenceBatch(userId: string) {
         cadenceSource: durations?.source ?? null,
         runningTime: durations?.runningTime ?? null,
         walkingTime: durations?.walkingTime ?? null,
+        stoppedTime: durations?.stoppedTime ?? null,
         firstRunningTime: durations?.firstRunningTime ?? null,
         lastRunningTime: durations?.lastRunningTime ?? null,
       },

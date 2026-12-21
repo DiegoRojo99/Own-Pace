@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { filterRuns, type RunFilterValues } from "./filters"
+import { filterRuns, filterRunsByDate, type RunFilterValues } from "./filters"
 
 const emptyFilters: RunFilterValues = {
   search: "",
@@ -55,5 +55,19 @@ describe("run filters", () => {
   it("reports invalid ranges instead of silently returning misleading results", () => {
     const result = filterRuns(runs, { ...emptyFilters, minDistance: "10", maxDistance: "5" })
     expect(result).toEqual({ runs: [], error: "Minimum distance must not exceed maximum distance." })
+  })
+
+  it("filters inclusive UTC dates, supports open bounds, and rejects invalid ranges", () => {
+    const boundary = [
+      { startDate: new Date("2026-03-09T23:59:59Z") },
+      { startDate: new Date("2026-03-10T00:00:00Z") },
+      { startDate: new Date("2026-03-12T23:59:59Z") },
+      { startDate: new Date("2026-03-13T00:00:00Z") },
+    ]
+    expect(filterRunsByDate(boundary, "2026-03-10", "2026-03-12").runs).toEqual(boundary.slice(1, 3))
+    expect(filterRunsByDate(boundary, "", "2026-03-10").runs).toEqual(boundary.slice(0, 2))
+    expect(filterRunsByDate(boundary, "2026-03-13", "").runs).toEqual(boundary.slice(3))
+    expect(filterRunsByDate(boundary, "2026-02-30", "").error).toBe("Enter valid dates.")
+    expect(filterRunsByDate(boundary, "2026-03-13", "2026-03-10").error).toBe("Start date must not be after end date.")
   })
 })

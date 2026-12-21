@@ -4,6 +4,20 @@ import { cadenceTrends, heartRatePaceTrends, monthlyTrends, trimEmptyPoints } fr
 import { CADENCE_ANALYSIS_VERSION } from "@/lib/cadence/calculation"
 
 describe("monthly running trends", () => {
+  it("uses the selected range even when it predates the default 12 months", () => {
+    const runs = [
+      { id: "old", name: "Old", startDate: new Date("2023-01-15T00:00:00Z"), distance: 5000, movingTime: 1500, averageHeartrate: 150 },
+      { id: "new", name: "New", startDate: new Date("2024-03-15T00:00:00Z"), distance: 5000, movingTime: 1500, averageHeartrate: 150 },
+    ]
+    const start = runs[0].startDate
+    const end = runs[1].startDate
+    const months = monthlyTrends(runs, end, start)
+    expect(months).toHaveLength(15)
+    expect(months[0]).toMatchObject({ month: "2023-01", runCount: 1 })
+    expect(months[14]).toMatchObject({ month: "2024-03", runCount: 1 })
+    expect(heartRatePaceTrends(runs, end, start).map((point) => point.id)).toEqual(["old", "new"])
+  })
+
   it("returns 12 UTC calendar months and distance-weighted pace and time-weighted heart rate", () => {
     const trends = monthlyTrends([
       { startDate: new Date("2025-04-01T08:00:00Z"), distance: 4000, movingTime: 1600, averageHeartrate: 145 },
@@ -68,21 +82,21 @@ describe("heart rate versus pace", () => {
 })
 
 it("orders cadence trends by activity time, converts seconds to minutes, and preserves missing-data gaps", () => {
-  const missing = { runningTime: null, walkingTime: null, firstRunningTime: null, lastRunningTime: null, cadenceSource: null }
+  const missing = { runningTime: null, walkingTime: null, stoppedTime: null, firstRunningTime: null, lastRunningTime: null, cadenceSource: null }
   const analyzed = { cadenceVersion: CADENCE_ANALYSIS_VERSION, cadenceSource: "CADENCE" as const }
   const runs = [
     { id: "later", name: "Later run", startDate: new Date("2026-02-01T12:00:00Z"), cadenceChecked: false, ...analyzed, ...missing },
     { id: "first", name: "First run", startDate: new Date("2026-01-01T12:00:00Z"), cadenceChecked: true, ...analyzed,
-      runningTime: 600, walkingTime: 120, firstRunningTime: 360, lastRunningTime: 240 },
+      runningTime: 600, walkingTime: 120, stoppedTime: 30, firstRunningTime: 360, lastRunningTime: 240 },
     { id: "middle", name: "No cadence", startDate: new Date("2026-01-15T12:00:00Z"), cadenceChecked: true, ...analyzed, ...missing },
     { id: "walk", name: "Walking-only run", startDate: new Date("2026-03-01T12:00:00Z"), cadenceChecked: true, ...analyzed,
-      runningTime: 0, walkingTime: 120, firstRunningTime: 0, lastRunningTime: 0 },
+      runningTime: 0, walkingTime: 120, stoppedTime: 0, firstRunningTime: 0, lastRunningTime: 0 },
   ]
   const trends = cadenceTrends(runs)
   expect(trends.map((point) => point.id)).toEqual(["first", "middle", "later", "walk"])
   expect(trends[0]).toMatchObject({
     name: "First run", timestamp: runs[1].startDate.getTime(), status: "available",
-    runningMinutes: 10, walkingMinutes: 2, firstRunningMinutes: 6, lastRunningMinutes: 4,
+    runningMinutes: 10, walkingMinutes: 2, stoppedMinutes: 0.5, firstRunningMinutes: 6, lastRunningMinutes: 4,
   })
   expect(trends[1]).toMatchObject({ status: "unavailable", firstRunningMinutes: null, lastRunningMinutes: null })
   expect(trends[2]).toMatchObject({ status: "pending", runningMinutes: null, walkingMinutes: null })
@@ -93,7 +107,7 @@ it("orders cadence trends by activity time, converts seconds to minutes, and pre
 it("hides stale cached results until recalculated and distinguishes speed estimates", () => {
   const base = {
     name: "Run", startDate: new Date("2026-01-01T12:00:00Z"), cadenceChecked: true,
-    runningTime: 120, walkingTime: 60, firstRunningTime: 60, lastRunningTime: 60,
+    runningTime: 120, walkingTime: 60, stoppedTime: 15, firstRunningTime: 60, lastRunningTime: 60,
     cadenceSource: "SPEED" as const,
   }
   const trends = cadenceTrends([
