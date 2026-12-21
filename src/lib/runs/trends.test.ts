@@ -83,7 +83,7 @@ describe("heart rate versus pace", () => {
 
 it("orders cadence trends by activity time, converts seconds to minutes, and preserves missing-data gaps", () => {
   const missing = { runningTime: null, walkingTime: null, stoppedTime: null, firstRunningTime: null, lastRunningTime: null, cadenceSource: null }
-  const analyzed = { cadenceVersion: CADENCE_ANALYSIS_VERSION, cadenceSource: "CADENCE" as const }
+  const analyzed = { cadenceVersion: CADENCE_ANALYSIS_VERSION, cadenceSource: "CADENCE" as const, elapsedTime: 750, movingTime: 720 }
   const runs = [
     { id: "later", name: "Later run", startDate: new Date("2026-02-01T12:00:00Z"), cadenceChecked: false, ...analyzed, ...missing },
     { id: "first", name: "First run", startDate: new Date("2026-01-01T12:00:00Z"), cadenceChecked: true, ...analyzed,
@@ -107,7 +107,8 @@ it("orders cadence trends by activity time, converts seconds to minutes, and pre
 it("hides stale cached results until recalculated and distinguishes speed estimates", () => {
   const base = {
     name: "Run", startDate: new Date("2026-01-01T12:00:00Z"), cadenceChecked: true,
-    runningTime: 120, walkingTime: 60, stoppedTime: 15, firstRunningTime: 60, lastRunningTime: 60,
+    runningTime: 120, walkingTime: 60, stoppedTime: 90, firstRunningTime: 60, lastRunningTime: 60,
+    elapsedTime: 200, movingTime: 180,
     cadenceSource: "SPEED" as const,
   }
   const trends = cadenceTrends([
@@ -115,7 +116,24 @@ it("hides stale cached results until recalculated and distinguishes speed estima
     { ...base, id: "new", cadenceVersion: CADENCE_ANALYSIS_VERSION },
   ])
   expect(trends.find((point) => point.id === "old")).toMatchObject({
-    status: "pending", source: null, runningMinutes: null, walkingMinutes: null, firstRunningMinutes: null, lastRunningMinutes: null,
+    status: "pending", source: null, runningMinutes: null, walkingMinutes: null, stoppedMinutes: 20 / 60, firstRunningMinutes: null, lastRunningMinutes: null,
   })
-  expect(trends.find((point) => point.id === "new")).toMatchObject({ status: "available", source: "SPEED", runningMinutes: 2 })
+  expect(trends.find((point) => point.id === "new")).toMatchObject({ status: "available", source: "SPEED", runningMinutes: 2, stoppedMinutes: 20 / 60 })
+})
+
+it("uses valid activity summaries for stopped time even when streams are unavailable", () => {
+  const base = {
+    id: "run", name: "Run", startDate: new Date("2026-01-01T12:00:00Z"),
+    cadenceChecked: true, cadenceVersion: CADENCE_ANALYSIS_VERSION, cadenceSource: null,
+    runningTime: null, walkingTime: null, firstRunningTime: null, lastRunningTime: null,
+    elapsedTime: 120, movingTime: 100,
+  }
+  expect(cadenceTrends([base])[0]).toMatchObject({ status: "unavailable", stoppedMinutes: 20 / 60 })
+  expect(cadenceTrends([{ ...base, movingTime: 120 }])[0].stoppedMinutes).toBe(0)
+  for (const invalid of [
+    { movingTime: -1 }, { movingTime: 121 }, { movingTime: NaN },
+    { elapsedTime: -1 }, { elapsedTime: Infinity },
+  ]) {
+    expect(cadenceTrends([{ ...base, ...invalid }])[0].stoppedMinutes).toBeNull()
+  }
 })

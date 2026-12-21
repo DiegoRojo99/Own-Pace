@@ -33,11 +33,12 @@ export default async function RunDetailPage({ params }: { params: Promise<{ id: 
     { label: "Elevation gain", value: formatElevation(run.elevationGain) },
     { label: "Average heart rate", value: formatHeartRate(run.averageHeartrate) },
   ]
-  const chartData = run.splits.map((split) => ({
+  const splits = run.splits.filter((split) => split.movingTime >= 15)
+  const chartData = splits.map((split) => ({
     index: split.index,
     pace: paceSecondsPerKm(split.distance, split.movingTime),
   }))
-  const showHeartRate = run.splits.some((split) => split.averageHeartrate !== null)
+  const showHeartRate = splits.some((split) => split.averageHeartrate !== null)
 
   return (
     <div className="space-y-7">
@@ -83,9 +84,9 @@ export default async function RunDetailPage({ params }: { params: Promise<{ id: 
       <Card>
         <CardHeader>
           <CardTitle>Kilometer splits</CardTitle>
-          <CardDescription>Per-split metrics from Strava. The final split may be shorter than a kilometer.</CardDescription>
+          <CardDescription>Per-split metrics from Strava. Splits under 15 seconds of moving time are hidden; the final split may be shorter than a kilometer.</CardDescription>
         </CardHeader>
-        {run.splits.length > 0 ? (
+        {splits.length > 0 ? (
           <>
             <CardContent>
               {chartData.some((split) => split.pace !== null)
@@ -105,7 +106,7 @@ export default async function RunDetailPage({ params }: { params: Promise<{ id: 
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {run.splits.map((split) => (
+                {splits.map((split) => (
                   <TableRow key={split.id}>
                     <th scope="row" className="px-3 py-3 pl-5 text-left font-semibold tabular-nums sm:pl-6">{split.index}</th>
                     <TableCell className="text-right tabular-nums">{formatDistance(split.distance)}</TableCell>
@@ -121,7 +122,7 @@ export default async function RunDetailPage({ params }: { params: Promise<{ id: 
         ) : (
           <CardContent>
             {run.detailFetched
-              ? <p className="text-sm text-muted-foreground">Strava doesn&apos;t have kilometer splits for this run.</p>
+              ? <p className="text-sm text-muted-foreground">{run.splits.length > 0 ? "No splits have at least 15 seconds of moving time." : "Strava doesn't have kilometer splits for this run."}</p>
               : <p className="text-sm text-muted-foreground">Splits are loaded with the route above.</p>}
           </CardContent>
         )}

@@ -1,13 +1,14 @@
 "use client"
 
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import { formatDuration } from "@/lib/format"
 import type { cadenceTrends } from "@/lib/runs/trends"
 
 type Point = ReturnType<typeof cadenceTrends>[number]
 const activityLabel = (point: Point) => `${formatDate(point.timestamp)} · ${point.name} · ${point.source === "SPEED" ? "Speed estimate" : "Cadence"}`
 const dateLabel = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "2-digit", timeZone: "UTC" })
 const formatDate = (timestamp: number) => dateLabel.format(new Date(timestamp))
-const minutes = (value: number) => `${value.toFixed(1)} min`
+const minutes = (value: number) => formatDuration(value * 60)
 const runningColor = "var(--color-primary)"
 const walkingColor = "var(--color-chart-2)"
 

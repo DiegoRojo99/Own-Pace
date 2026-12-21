@@ -8,13 +8,17 @@ type CadenceRun = {
   cadenceChecked: boolean
   cadenceVersion: number
   cadenceSource: RunWalkSource | null
-} & { [Key in keyof CadenceDurations]: number | null }
+  elapsedTime: number
+  movingTime: number
+} & { [Key in keyof Omit<CadenceDurations, "stoppedTime">]: number | null }
 
 export function cadenceTrends(runs: readonly CadenceRun[]) {
   return [...runs]
     .sort((a, b) => a.startDate.getTime() - b.startDate.getTime() || a.id.localeCompare(b.id))
     .map((run) => {
       const current = run.cadenceChecked && run.cadenceVersion >= CADENCE_ANALYSIS_VERSION
+      const validSummary = Number.isFinite(run.elapsedTime) && Number.isFinite(run.movingTime) &&
+        run.movingTime >= 0 && run.elapsedTime >= run.movingTime
       return {
         id: run.id,
         name: run.name,
@@ -23,7 +27,7 @@ export function cadenceTrends(runs: readonly CadenceRun[]) {
         source: current ? run.cadenceSource : null,
         runningMinutes: !current || run.runningTime === null ? null : run.runningTime / 60,
         walkingMinutes: !current || run.walkingTime === null ? null : run.walkingTime / 60,
-        stoppedMinutes: !current || run.stoppedTime === null ? null : run.stoppedTime / 60,
+        stoppedMinutes: validSummary ? (run.elapsedTime - run.movingTime) / 60 : null,
         firstRunningMinutes: !current || run.firstRunningTime === null ? null : run.firstRunningTime / 60,
         lastRunningMinutes: !current || run.lastRunningTime === null ? null : run.lastRunningTime / 60,
       }

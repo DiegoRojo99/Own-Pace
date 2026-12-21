@@ -151,13 +151,14 @@ export default async function TrendsPage({ searchParams }: { searchParams: Promi
             Bouts bridge walking or stopped interruptions of up to {BOUT_GAP_SECONDS} seconds and must contain at least {MIN_BOUT_SECONDS} seconds of running.
             Walking and stopped seconds never count toward running duration; this tolerance does not change running/walking totals.
             First and last bouts ignore walking warm-ups, cool-downs, and short running bursts. A single qualifying bout counts as both; no qualifying bouts is shown as zero.
-            Durations use intervals between Strava samples, so totals may differ from the activity&apos;s reported moving time.
+            Running and walking use intervals between Strava samples, so their total may differ from the activity&apos;s reported moving time.
+            Stopped time is Strava&apos;s elapsed time minus moving time, independently of the streams.
             Speed uses Strava&apos;s smoothed velocity where available, otherwise distance changes over time.
             Missing cadence alone no longer excludes a run. Runs without any usable classification streams leave gaps in the lines.
           </p>
           <details className="rounded-xl border bg-card p-4">
             <summary className="cursor-pointer text-sm font-medium">View per-activity durations</summary>
-            <p className="mt-3 text-xs text-muted-foreground">Breakdown: <span className="font-medium text-green-700 dark:text-green-400">green running</span> · <span className="font-medium text-amber-700 dark:text-amber-400">amber walking</span> · <span className="font-medium text-red-700 dark:text-red-400">red stopped</span>. Durations are minutes:seconds or hours:minutes:seconds.</p>
+            <p className="mt-3 text-xs text-muted-foreground">Breakdown: <span className="font-medium text-green-700 dark:text-green-400">green running</span> · <span className="font-medium text-amber-700 dark:text-amber-400">amber walking</span> · <span className="font-medium text-red-700 dark:text-red-400">red stopped</span>. Bars compare these independently calculated durations; their sum may differ from elapsed time. Durations are minutes:seconds or hours:minutes:seconds.</p>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -190,7 +191,7 @@ export default async function TrendsPage({ searchParams }: { searchParams: Promi
                             <span className="bg-red-600" style={{ width: `${point.stoppedMinutes / total * 100}%` }} />
                           </div>
                         ) : <span className="text-muted-foreground">No sampled time</span>
-                      })() : <span className="text-muted-foreground">{point.status === "pending" ? "Needs analysis" : "No usable streams"}</span>}
+                      })() : <span className="text-muted-foreground">{point.status === "pending" ? "Needs analysis" : point.status === "unavailable" ? "No usable streams" : "Invalid activity time"}</span>}
                     </TableCell>
                     <TableCell>{formatMinutes(point.firstRunningMinutes)}</TableCell>
                     <TableCell>{formatMinutes(point.lastRunningMinutes)}</TableCell>
