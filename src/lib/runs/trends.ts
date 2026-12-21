@@ -23,6 +23,7 @@ export function cadenceTrends(runs: readonly CadenceRun[]) {
         source: current ? run.cadenceSource : null,
         runningMinutes: !current || run.runningTime === null ? null : run.runningTime / 60,
         walkingMinutes: !current || run.walkingTime === null ? null : run.walkingTime / 60,
+        stoppedMinutes: !current || run.stoppedTime === null ? null : run.stoppedTime / 60,
         firstRunningMinutes: !current || run.firstRunningTime === null ? null : run.firstRunningTime / 60,
         lastRunningMinutes: !current || run.lastRunningTime === null ? null : run.lastRunningTime / 60,
       }
@@ -38,8 +39,8 @@ export type TrendRun = {
 
 const monthCount = 12
 
-export function heartRatePaceTrends(runs: readonly (TrendRun & { id: string; name: string })[], now: Date) {
-  const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - monthCount + 1, 1)
+export function heartRatePaceTrends(runs: readonly (TrendRun & { id: string; name: string })[], now: Date, startDate?: Date) {
+  const start = startDate?.getTime() ?? Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - monthCount + 1, 1)
   return runs.flatMap((run) => {
     const timestamp = run.startDate.getTime()
     const averagePace = paceSecondsPerKm(run.distance, run.movingTime)
@@ -65,11 +66,14 @@ export function trimEmptyPoints<T>(points: readonly T[], hasData: (point: T) => 
   return points.slice(first, last + 1)
 }
 
-export function monthlyTrends(runs: readonly TrendRun[], now: Date) {
+export function monthlyTrends(runs: readonly TrendRun[], now: Date, startDate?: Date) {
   const currentMonth = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)
-  const months = Array.from({ length: monthCount }, (_, index) => {
+  const count = startDate
+    ? (now.getUTCFullYear() - startDate.getUTCFullYear()) * 12 + now.getUTCMonth() - startDate.getUTCMonth() + 1
+    : monthCount
+  const months = Array.from({ length: Math.max(0, count) }, (_, index) => {
     const start = new Date(currentMonth)
-    start.setUTCMonth(start.getUTCMonth() - (monthCount - index - 1))
+    start.setUTCMonth(start.getUTCMonth() - (count - index - 1))
     return {
       month: start.toISOString().slice(0, 7),
       distance: 0,
@@ -85,7 +89,7 @@ export function monthlyTrends(runs: readonly TrendRun[], now: Date) {
   for (const run of runs) {
     const month = run.startDate.toISOString().slice(0, 7)
     const index = monthIndexes.get(month)
-    if (index === undefined || run.startDate.getTime() > now.getTime()) continue
+    if (index === undefined || run.startDate.getTime() > now.getTime() || (startDate && run.startDate < startDate)) continue
 
     const bucket = months[index]
     bucket.runCount++

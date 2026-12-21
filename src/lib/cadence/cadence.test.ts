@@ -14,7 +14,7 @@ vi.mock("@/lib/strava/strava", async (importOriginal) => ({
 }));
 const filter = {
   userId: "runner", type: { in: ["Run", "TrailRun"] },
-  OR: [{ cadenceChecked: false }, { cadenceVersion: { lt: 1 } }],
+  OR: [{ cadenceChecked: false }, { cadenceVersion: { lt: 2 } }],
 };
 const streams = {
   time: { data: [0, 30, 50] }, cadence: { data: [80, 60, 60] }, moving: { data: [true, true, true] },
@@ -39,8 +39,8 @@ it("loads bounded owner-scoped batches and atomically saves duration summaries",
   });
   expect(mocks.updateMany).toHaveBeenCalledWith({
     where: { id: "local", ...filter },
-    data: { cadenceChecked: true, cadenceVersion: 1, cadenceSource: "CADENCE",
-      runningTime: 30, walkingTime: 20, firstRunningTime: 30, lastRunningTime: 30 },
+    data: { cadenceChecked: true, cadenceVersion: 2, cadenceSource: "CADENCE",
+      runningTime: 30, walkingTime: 20, stoppedTime: 0, firstRunningTime: 30, lastRunningTime: 30 },
   });
   expect(mocks.count).toHaveBeenCalledWith({ where: filter });
 });
@@ -50,8 +50,8 @@ it.each([{}, new StravaError("not-found")])("caches unavailable streams separate
   else mocks.fetch.mockResolvedValue(response);
   await calculateCadenceBatch("runner");
   expect(mocks.updateMany).toHaveBeenCalledWith(expect.objectContaining({
-    data: { cadenceChecked: true, cadenceVersion: 1, cadenceSource: null,
-      runningTime: null, walkingTime: null, firstRunningTime: null, lastRunningTime: null },
+    data: { cadenceChecked: true, cadenceVersion: 2, cadenceSource: null,
+      runningTime: null, walkingTime: null, stoppedTime: null, firstRunningTime: null, lastRunningTime: null },
   }));
 });
 
@@ -61,7 +61,7 @@ it("saves the speed-estimate source for runs without cadence", async () => {
   });
   await calculateCadenceBatch("runner");
   expect(mocks.updateMany).toHaveBeenCalledWith(expect.objectContaining({
-    data: expect.objectContaining({ cadenceSource: "SPEED", cadenceVersion: 1, runningTime: 30, walkingTime: 20 }),
+    data: expect.objectContaining({ cadenceSource: "SPEED", cadenceVersion: 2, runningTime: 30, walkingTime: 20, stoppedTime: 0 }),
   }));
 });
 

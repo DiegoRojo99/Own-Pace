@@ -12,7 +12,7 @@ export function HeartRatePaceChart({ data }: { data: Point[] }) {
   const points = new Map(data.map((point) => [point.id, point]))
   const hasTrendLine = new Set(data.map((point) => point.averagePace)).size > 1
   if (data.length === 0) {
-    return <p className="flex h-60 items-center justify-center text-sm text-muted-foreground sm:h-72">No runs with both pace and heart rate in the last 12 months</p>
+    return <p className="flex h-60 items-center justify-center text-sm text-muted-foreground sm:h-72">No runs with both pace and heart rate in this period</p>
   }
 
   return (
@@ -74,7 +74,7 @@ export function HeartRatePaceChart({ data }: { data: Point[] }) {
         </ResponsiveContainer>
       </div>
       <figcaption className="mt-1 text-center text-xs text-muted-foreground">
-        One dot per run in the last 12 calendar months · Faster paces on the right
+        One dot per run in this period · Faster paces on the right
         <br />
         {hasTrendLine ? "Dashed line: linear best fit" : "A best-fit line needs runs at different paces"}
       </figcaption>

@@ -47,7 +47,7 @@ export function MonthlyTrendsChart({ data, metric }: { data: MonthlyTrendPoint[]
   const config = metricConfig[metric]
   const distanceTicks = distanceAxisTicks(Math.max(0, ...data.map((point) => point.distance)))
   if (data.length === 0) {
-    return <p className="flex h-60 items-center justify-center text-sm text-muted-foreground sm:h-72">No {config.name.toLowerCase()} data in the last 12 months</p>
+    return <p className="flex h-60 items-center justify-center text-sm text-muted-foreground sm:h-72">No {config.name.toLowerCase()} data in this period</p>
   }
   return (
     <figure className="min-w-0">

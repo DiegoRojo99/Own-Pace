@@ -2,12 +2,13 @@ export const RUNNING_CADENCE = 135;
 export const RUNNING_PACE_SECONDS = 9 * 60;
 export const BOUT_GAP_SECONDS = 15;
 export const MIN_BOUT_SECONDS = 30;
-export const CADENCE_ANALYSIS_VERSION = 1;
+export const CADENCE_ANALYSIS_VERSION = 2;
 export type RunWalkSource = "CADENCE" | "SPEED";
 
 export type CadenceDurations = {
   runningTime: number;
   walkingTime: number;
+  stoppedTime: number;
   firstRunningTime: number;
   lastRunningTime: number;
 };
@@ -60,6 +61,7 @@ export function calculateCadenceDurations(payload: unknown): CadenceAnalysis | n
 
   let runningTime = 0;
   let walkingTime = 0;
+  let stoppedTime = 0;
   let bout = 0;
   let gap = 0;
   let firstRunningTime = 0;
@@ -87,10 +89,11 @@ export function calculateCadenceDurations(payload: unknown): CadenceAnalysis | n
       gap = 0;
     } else {
       if (moving.data[index]) walkingTime += duration;
+      else stoppedTime += duration;
       gap += duration;
       if (gap > BOUT_GAP_SECONDS) finishBout();
     }
   }
   finishBout();
-  return { runningTime, walkingTime, firstRunningTime, lastRunningTime, source: cadence ? "CADENCE" : "SPEED" };
+  return { runningTime, walkingTime, stoppedTime, firstRunningTime, lastRunningTime, source: cadence ? "CADENCE" : "SPEED" };
 }
